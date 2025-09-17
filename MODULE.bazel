@@ -1,0 +1,99 @@
+"""Bazel module ./test/shell/test_examples.sh tests"""
+
+module(name = "scalatest_repositories")
+
+# bazel_dep(name = "rules_scala")
+# local_path_override(
+#     module_name = "rules_scala",
+#     path = "../../..",
+# )
+
+bazel_dep(name = "rules_scala", version = "7.1.2")
+
+# bazel_dep(name = "latest_dependencies", dev_dependency = True)
+# local_path_override(
+#     module_name = "latest_dependencies",
+#     path = "../../../deps/latest",
+# )
+
+
+bazel_dep(name = "bazel_skylib", version = "1.8.1")
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "protobuf", version = "32.0")
+bazel_dep(name = "rules_java", version = "8.15.2")
+bazel_dep(name = "rules_proto", version = "7.1.0")
+bazel_dep(name = "rules_python", version = "1.6.1")
+
+
+# https://github.com/bazelbuild/bazel/pull/25681 removed
+# `bazel_tools/tools/cpp/osx_cc_wrapper.sh.tpl` in the `last_green` Bazel as of
+# 2025-04-08. At least `test_cross_build` breaks without this.
+bazel_dep(name = "rules_cc", version = "0.2.8")
+
+
+scala_deps = use_extension(
+    "@rules_scala//scala/extensions:deps.bzl",
+    "scala_deps",
+    dev_dependency = True,
+)
+scala_deps.settings(
+    fetch_sources = True,
+)
+scala_deps.scala()
+scala_deps.scalatest(
+    #fetch_sources = True,
+)
+
+scala_protoc = use_extension(
+    "@rules_scala//scala/extensions:protoc.bzl",
+    "scala_protoc",
+    dev_dependency = True,
+)
+use_repo(scala_protoc, "rules_scala_protoc_toolchains")
+
+register_toolchains(
+    "@rules_scala_protoc_toolchains//...:all",
+    "//:semanticdb_toolchain",
+    dev_dependency = True,
+)
+
+# # Temporarily required for `protoc` toolchainization until resolution of
+# # protocolbuffers/protobuf#19679.
+# bazel_dep(name = "protobuf", repo_name = "com_google_protobuf")
+# single_version_override(
+#     module_name = "protobuf",
+#     patch_strip = 1,
+#     patches = ["//:protobuf.patch"],
+#     version = "32.1",
+# )
+
+
+bazel_dep(name = "rules_jvm_external", version = "6.8")
+maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+maven.install(
+    artifacts = [
+        # This line is an example coordinate, you'd copy-paste your actual dependencies here
+        # from your build.gradle or pom.xml file.
+        # "org.seleniumhq.selenium:selenium-java:4.4.0",
+        # "org.scalatest:scalatest-matchers-core_2.12:3.2.7",
+        "org.scalatest:scalatest_2.12:jar:3.2.19",
+        "org.scalatest:scalatest-flatspec_2.12:jar:3.2.19",
+        "org.scalatest:scalatest-matchers-core_2.12:jar:3.2.19",
+        "org.scalatest:scalatest-mustmatchers_2.12:jar:3.2.19",
+        # "org.scalatest:scalatest-assertions_2.12:jar:3.2.19",
+        # "org.scalatest:scalatest-funspec_2.12:jar:3.2.19",
+        # "org.scalatest:scalatest-funsuite_2.12:jar:3.2.19",
+    ],
+    fetch_sources = True,
+)
+
+# You can split off individual artifacts to define artifact-specific options (this example sets `neverlink`).
+# The `maven.install` and `maven.artifact` tags will be merged automatically.
+# maven.artifact(
+#     artifact = "javapoet",
+#     group = "com.squareup",
+#     neverlink = True,
+#     version = "1.11.1",
+# )
+
+use_repo(maven, "maven")
