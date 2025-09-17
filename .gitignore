@@ -1,6 +1,6 @@
-.metals
+# .metals
 .vscode
 MODULE.bazel.lock
-.bazelbsp/
-.bsp/
+# .bazelbsp/
+# .bsp/
 bazel-*
